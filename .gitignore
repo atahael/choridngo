@@ -1,0 +1,45 @@
+# Dependencies and build output
+.venv/
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/tsconfig.tsbuildinfo
+__pycache__/
+*.py[cod]
+.pytest_cache/
+pytest-cache-files-*/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local credentials, private audio, databases, model caches, and logs
+.env
+.env.*
+!.env.example
+frontend/.env.local
+data/
+uploads/
+*.sqlite
+*.sqlite3
+*.db
+*.db-shm
+*.db-wal
+.cache/
+.tmp/
+.tmp*/
+sample-data/evaluation/
+frontend/test-results/
+frontend/playwright-report/
+.logs/
+*.log
+
+# Editor and OS files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Local artifacts and source archives
+dist/
+*.zip
+!sample-data/*.wav

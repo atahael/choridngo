@@ -1,0 +1,481 @@
+{
+  "guitarset": {
+    "source": "https://zenodo.org/records/3371780",
+    "license": "CC-BY-4.0",
+    "attribution": "Qingyang Xi, Rachel M. Bittner, Johan Pauwels, Xuzhou Ye, Juan P. Bello, GuitarSet (ISMIR 2018), Zenodo 3371780",
+    "selection": "One accompaniment per performer, diagonal position through sorted pieces; no accuracy-driven selection. Small functional subset, not full-corpus benchmark.",
+    "scope": "Six accompaniment recordings, one per performer. Inspected during development to address excessive no-chord gating; not held out or full corpus. Root scores ignore inversion; exact quality scores exclude unsupported extensions/omissions and report scored duration. The configuration comparison changes classifier and gating together, not an isolated ablation.",
+    "dsp_baseline": {
+      "duration_seconds": 160.449,
+      "root": {
+        "scored_seconds": 160.449,
+        "duration_weighted_accuracy": 0.5188
+      },
+      "supported_quality": {
+        "scored_seconds": 110.217,
+        "duration_weighted_accuracy": 0.4935
+      },
+      "fixtures": [
+        {
+          "audio": "00_BN1-129-Eb_comp_mic.wav",
+          "duration": 22.324,
+          "processing_seconds": 0.516,
+          "classification": {
+            "method": "harmonic-spectral baseline (experimental)",
+            "features": {
+              "rms": 0.0297,
+              "tonal_support": 0.49,
+              "chord_support": 0.783,
+              "active_pitch_classes": 3.0,
+              "silence_fraction": 0.0
+            },
+            "label": "uncertain",
+            "confidence": 0.5,
+            "message": "Music classification is uncertain. This could be speech, a solo melody, or a difficult musical mix; analysis is provisional."
+          },
+          "detected_segments": 18,
+          "no_chord_seconds": 13.746,
+          "performed_root": {
+            "scored_seconds": 22.324,
+            "coverage": 1.0,
+            "duration_weighted_accuracy": 0.2818
+          },
+          "performed_supported_quality": {
+            "scored_seconds": 9.301,
+            "coverage": 0.4166,
+            "duration_weighted_accuracy": 0.05
+          },
+          "instructed_supported_quality": {
+            "scored_seconds": 22.324,
+            "coverage": 1.0,
+            "duration_weighted_accuracy": 0.2122
+          },
+          "boundary_recall_within_250ms": 0.2
+        },
+        {
+          "audio": "01_Funk1-114-Ab_comp_mic.wav",
+          "duration": 25.258,
+          "processing_seconds": 0.215,
+          "classification": {
+            "method": "harmonic-spectral baseline (experimental)",
+            "features": {
+              "rms": 0.0351,
+              "tonal_support": 0.541,
+              "chord_support": 0.746,
+              "active_pitch_classes": 5.0,
+              "silence_fraction": 0.0
+            },
+            "label": "uncertain",
+            "confidence": 0.5,
+            "message": "Music classification is uncertain. This could be speech, a solo melody, or a difficult musical mix; analysis is provisional."
+          },
+          "detected_segments": 19,
+          "no_chord_seconds": 18.503,
+          "performed_root": {
+            "scored_seconds": 25.258,
+            "coverage": 1.0,
+            "duration_weighted_accuracy": 0.1963
+          },
+          "performed_supported_quality": {
+            "scored_seconds": 25.258,
+            "coverage": 1.0,
+            "duration_weighted_accuracy": 0.1963
+          },
+          "instructed_supported_quality": {
+            "scored_seconds": 25.258,
+            "coverage": 1.0,
+            "duration_weighted_accuracy": 0.0392
+          },
+          "boundary_recall_within_250ms": 0.6
+        },
+        {
+          "audio": "02_Jazz1-130-D_comp_mic.wav",
+          "duration": 22.147,
+          "processing_seconds": 0.216,
+          "classification": {
+            "method": "harmonic-spectral baseline (experimental)",
+            "features": {
+              "rms": 0.0904,
+              "tonal_support": 0.592,
+              "chord_support": 0.858,
+              "active_pitch_classes": 3.0,
+              "silence_fraction": 0.049
+            },
+            "label": "music",
+            "confidence": 0.757,
+            "message": "Polyphonic tonal musical content detected. Vocal presence has not been established."
+          },
+          "detected_segments": 23,
+          "no_chord_seconds": 4.436,
+          "performed_root": {
+            "scored_seconds": 22.147,
+            "coverage": 1.0,
+            "duration_weighted_accuracy": 0.7714
+          },
+          "performed_supported_quality": {
+            "scored_seconds": 20.301,
+            "coverage": 0.9166,
+            "duration_weighted_accuracy": 0.6848
+          },
+          "instructed_supported_quality": {
+            "scored_seconds": 22.147,
+            "coverage": 1.0,
+            "duration_weighted_accuracy": 0.6529
+          },
+          "boundary_recall_within_250ms": 0.8
+        },
+        {
+          "audio": "03_Jazz3-150-C_comp_mic.wav",
+          "duration": 25.6,
+          "processing_seconds": 0.292,
+          "classification": {
+            "method": "harmonic-spectral baseline (experimental)",
+            "features": {
+              "rms": 0.0604,
+              "tonal_support": 0.557,
+              "chord_support": 0.803,
+              "active_pitch_classes": 3.0,
+              "silence_fraction": 0.051
+            },
+            "label": "uncertain",
+            "confidence": 0.5,
+            "message": "Music classification is uncertain. This could be speech, a solo melody, or a difficult musical mix; analysis is provisional."
+          },
+          "detected_segments": 34,
+          "no_chord_seconds": 9.313,
+          "performed_root": {
+            "scored_seconds": 25.6,
+            "coverage": 1.0,
+            "duration_weighted_accuracy": 0.235
+          },
+          "performed_supported_quality": {
+            "scored_seconds": 0.0,
+            "coverage": 0.0,
+            "duration_weighted_accuracy": null
+          },
+          "instructed_supported_quality": {
+            "scored_seconds": 25.6,
+            "coverage": 1.0,
+            "duration_weighted_accuracy": 0.0194
+          },
+          "boundary_recall_within_250ms": 0.5333333333333333
+        },
+        {
+          "audio": "04_Rock3-148-C_comp_mic.wav",
+          "duration": 25.941,
+          "processing_seconds": 0.227,
+          "classification": {
+            "method": "harmonic-spectral baseline (experimental)",
+            "features": {
+              "rms": 0.0507,
+              "tonal_support": 0.575,
+              "chord_support": 0.81,
+              "active_pitch_classes": 4.0,
+              "silence_fraction": 0.0
+            },
+            "label": "music",
+            "confidence": 0.751,
+            "message": "Polyphonic tonal musical content detected. Vocal presence has not been established."
+          },
+          "detected_segments": 22,
+          "no_chord_seconds": 7.248,
+          "performed_root": {
+            "scored_seconds": 25.941,
+            "coverage": 1.0,
+            "duration_weighted_accuracy": 0.6514
+          },
+          "performed_supported_quality": {
+            "scored_seconds": 21.076,
+            "coverage": 0.8125,
+            "duration_weighted_accuracy": 0.4529
+          },
+          "instructed_supported_quality": {
+            "scored_seconds": 25.941,
+            "coverage": 1.0,
+            "duration_weighted_accuracy": 0.4476
+          },
+          "boundary_recall_within_250ms": 0.4
+        },
+        {
+          "audio": "05_SS3-98-C_comp_mic.wav",
+          "duration": 39.179,
+          "processing_seconds": 0.28,
+          "classification": {
+            "method": "harmonic-spectral baseline (experimental)",
+            "features": {
+              "rms": 0.0337,
+              "tonal_support": 0.713,
+              "chord_support": 0.881,
+              "active_pitch_classes": 3.0,
+              "silence_fraction": 0.0
+            },
+            "label": "music",
+            "confidence": 0.799,
+            "message": "Polyphonic tonal musical content detected. Vocal presence has not been established."
+          },
+          "detected_segments": 31,
+          "no_chord_seconds": 4.504,
+          "performed_root": {
+            "scored_seconds": 39.179,
+            "coverage": 1.0,
+            "duration_weighted_accuracy": 0.8167
+          },
+          "performed_supported_quality": {
+            "scored_seconds": 34.281,
+            "coverage": 0.875,
+            "duration_weighted_accuracy": 0.7444
+          },
+          "instructed_supported_quality": {
+            "scored_seconds": 39.179,
+            "coverage": 1.0,
+            "duration_weighted_accuracy": 0.765
+          },
+          "boundary_recall_within_250ms": 0.8666666666666667
+        }
+      ]
+    },
+    "ast_music_conditioned": {
+      "duration_seconds": 160.449,
+      "root": {
+        "scored_seconds": 160.449,
+        "duration_weighted_accuracy": 0.5957
+      },
+      "supported_quality": {
+        "scored_seconds": 110.217,
+        "duration_weighted_accuracy": 0.5483
+      },
+      "fixtures": [
+        {
+          "audio": "00_BN1-129-Eb_comp_mic.wav",
+          "duration": 22.324,
+          "processing_seconds": 9.011,
+          "classification": {
+            "label": "mixed_or_uncertain",
+            "confidence": 0.385,
+            "message": "The audio classifier found mixed or uncertain content. Analysis is provisional.",
+            "features": {
+              "sampled_windows": 2,
+              "music_score": 0.385,
+              "speech_score": 0.0,
+              "singing_score": 0.0
+            },
+            "method": "AudioSet AST sampled-window classification (experimental)",
+            "model": "AudioSet AST"
+          },
+          "detected_segments": 18,
+          "no_chord_seconds": 13.746,
+          "performed_root": {
+            "scored_seconds": 22.324,
+            "coverage": 1.0,
+            "duration_weighted_accuracy": 0.2818
+          },
+          "performed_supported_quality": {
+            "scored_seconds": 9.301,
+            "coverage": 0.4166,
+            "duration_weighted_accuracy": 0.05
+          },
+          "instructed_supported_quality": {
+            "scored_seconds": 22.324,
+            "coverage": 1.0,
+            "duration_weighted_accuracy": 0.2122
+          },
+          "boundary_recall_within_250ms": 0.2
+        },
+        {
+          "audio": "01_Funk1-114-Ab_comp_mic.wav",
+          "duration": 25.258,
+          "processing_seconds": 3.474,
+          "classification": {
+            "label": "music",
+            "confidence": 0.779,
+            "message": "Musical content detected by the AudioSet classifier.",
+            "features": {
+              "sampled_windows": 2,
+              "music_score": 0.779,
+              "speech_score": 0.0,
+              "singing_score": 0.0
+            },
+            "method": "AudioSet AST sampled-window classification (experimental)",
+            "model": "AudioSet AST"
+          },
+          "detected_segments": 14,
+          "no_chord_seconds": 3.343,
+          "performed_root": {
+            "scored_seconds": 25.258,
+            "coverage": 1.0,
+            "duration_weighted_accuracy": 0.6847
+          },
+          "performed_supported_quality": {
+            "scored_seconds": 25.258,
+            "coverage": 1.0,
+            "duration_weighted_accuracy": 0.4354
+          },
+          "instructed_supported_quality": {
+            "scored_seconds": 25.258,
+            "coverage": 1.0,
+            "duration_weighted_accuracy": 0.0741
+          },
+          "boundary_recall_within_250ms": 0.6
+        },
+        {
+          "audio": "02_Jazz1-130-D_comp_mic.wav",
+          "duration": 22.147,
+          "processing_seconds": 3.787,
+          "classification": {
+            "label": "mixed_or_uncertain",
+            "confidence": 0.588,
+            "message": "The audio classifier found mixed or uncertain content. Analysis is provisional.",
+            "features": {
+              "sampled_windows": 2,
+              "music_score": 0.588,
+              "speech_score": 0.0,
+              "singing_score": 0.0
+            },
+            "method": "AudioSet AST sampled-window classification (experimental)",
+            "model": "AudioSet AST"
+          },
+          "detected_segments": 23,
+          "no_chord_seconds": 4.436,
+          "performed_root": {
+            "scored_seconds": 22.147,
+            "coverage": 1.0,
+            "duration_weighted_accuracy": 0.7714
+          },
+          "performed_supported_quality": {
+            "scored_seconds": 20.301,
+            "coverage": 0.9166,
+            "duration_weighted_accuracy": 0.6848
+          },
+          "instructed_supported_quality": {
+            "scored_seconds": 22.147,
+            "coverage": 1.0,
+            "duration_weighted_accuracy": 0.6529
+          },
+          "boundary_recall_within_250ms": 0.8
+        },
+        {
+          "audio": "03_Jazz3-150-C_comp_mic.wav",
+          "duration": 25.6,
+          "processing_seconds": 3.793,
+          "classification": {
+            "label": "mixed_or_uncertain",
+            "confidence": 0.368,
+            "message": "The audio classifier found mixed or uncertain content. Analysis is provisional.",
+            "features": {
+              "sampled_windows": 2,
+              "music_score": 0.368,
+              "speech_score": 0.002,
+              "singing_score": 0.0
+            },
+            "method": "AudioSet AST sampled-window classification (experimental)",
+            "model": "AudioSet AST"
+          },
+          "detected_segments": 34,
+          "no_chord_seconds": 9.313,
+          "performed_root": {
+            "scored_seconds": 25.6,
+            "coverage": 1.0,
+            "duration_weighted_accuracy": 0.235
+          },
+          "performed_supported_quality": {
+            "scored_seconds": 0.0,
+            "coverage": 0.0,
+            "duration_weighted_accuracy": null
+          },
+          "instructed_supported_quality": {
+            "scored_seconds": 25.6,
+            "coverage": 1.0,
+            "duration_weighted_accuracy": 0.0194
+          },
+          "boundary_recall_within_250ms": 0.5333333333333333
+        },
+        {
+          "audio": "04_Rock3-148-C_comp_mic.wav",
+          "duration": 25.941,
+          "processing_seconds": 3.701,
+          "classification": {
+            "label": "mixed_or_uncertain",
+            "confidence": 0.518,
+            "message": "The audio classifier found mixed or uncertain content. Analysis is provisional.",
+            "features": {
+              "sampled_windows": 2,
+              "music_score": 0.518,
+              "speech_score": 0.0,
+              "singing_score": 0.0
+            },
+            "method": "AudioSet AST sampled-window classification (experimental)",
+            "model": "AudioSet AST"
+          },
+          "detected_segments": 22,
+          "no_chord_seconds": 7.248,
+          "performed_root": {
+            "scored_seconds": 25.941,
+            "coverage": 1.0,
+            "duration_weighted_accuracy": 0.6514
+          },
+          "performed_supported_quality": {
+            "scored_seconds": 21.076,
+            "coverage": 0.8125,
+            "duration_weighted_accuracy": 0.4529
+          },
+          "instructed_supported_quality": {
+            "scored_seconds": 25.941,
+            "coverage": 1.0,
+            "duration_weighted_accuracy": 0.4476
+          },
+          "boundary_recall_within_250ms": 0.4
+        },
+        {
+          "audio": "05_SS3-98-C_comp_mic.wav",
+          "duration": 39.179,
+          "processing_seconds": 5.319,
+          "classification": {
+            "label": "mixed_or_uncertain",
+            "confidence": 0.491,
+            "message": "The audio classifier found mixed or uncertain content. Analysis is provisional.",
+            "features": {
+              "sampled_windows": 3,
+              "music_score": 0.491,
+              "speech_score": 0.0,
+              "singing_score": 0.0
+            },
+            "method": "AudioSet AST sampled-window classification (experimental)",
+            "model": "AudioSet AST"
+          },
+          "detected_segments": 31,
+          "no_chord_seconds": 4.504,
+          "performed_root": {
+            "scored_seconds": 39.179,
+            "coverage": 1.0,
+            "duration_weighted_accuracy": 0.8167
+          },
+          "performed_supported_quality": {
+            "scored_seconds": 34.281,
+            "coverage": 0.875,
+            "duration_weighted_accuracy": 0.7444
+          },
+          "instructed_supported_quality": {
+            "scored_seconds": 39.179,
+            "coverage": 1.0,
+            "duration_weighted_accuracy": 0.765
+          },
+          "boundary_recall_within_250ms": 0.8666666666666667
+        }
+      ]
+    }
+  },
+  "historical_singing": {
+    "recording": "Auld Lang Syne, Nellie Melba, 9 April 1905",
+    "source_page": "https://commons.wikimedia.org/wiki/File:Auld_Lang_Syne_-_Nelly_Melba_(1905).ogg",
+    "audio_url": "https://upload.wikimedia.org/wikipedia/commons/4/44/Auld_Lang_Syne_-_Nelly_Melba_%281905%29.ogg",
+    "license": "Public Domain Mark 1.0; source page identifies public domain in origin country and life+70 territories",
+    "sha256": "1b6265f0c449799e732329ef538287c6f28ae369fa1c97aee1c175a003069dca",
+    "scope": "Real historical singing functional evaluation. No hand-aligned ground-truth transcript or chord labels; no WER or chord-accuracy metric is asserted. Surface model failures and confidence honestly.",
+    "processing_seconds": 46.984,
+    "model": "Whisper base + AST",
+    "duration_seconds": 205.334,
+    "lyrics_status": "no_vocals_detected",
+    "phrases": 0,
+    "result": "No reliable transcript returned for this degraded historical recording; no lyric accuracy claim."
+  }
+}

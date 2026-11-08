@@ -1,0 +1,56 @@
+{
+  "scope": "Actual local CPU inference on one original synthesized English speech fixture and one original instrumental recording. No singing or multilingual acoustic-accuracy evaluation.",
+  "speech_fixture": {
+    "duration_seconds": 30.349,
+    "source": "Original text synthesized offline using an installed Windows voice",
+    "text_license": "CC0-1.0",
+    "audio_distribution": "Not distributed; local evaluation only under the installed voice engine's license"
+  },
+  "default_dsp_speech": {
+    "label": "uncertain",
+    "no_chord_duration_seconds": 30.349
+  },
+  "ast_speech": {
+    "model": "MIT/ast-finetuned-audioset-10-10-0.4593",
+    "sampled_windows": 3,
+    "label": "speech",
+    "support": 0.852,
+    "mean_music_score": 0.0,
+    "full_pipeline_rejected": true,
+    "rejection_message": "This is not a song. Please provide a music track.",
+    "cached_model_full_pipeline_seconds": 11.286,
+    "initial_run_including_download_and_network_retry_seconds": 593.189
+  },
+  "whisper_speech": {
+    "model": "tiny",
+    "status": "completed",
+    "phrase_count": 6,
+    "timestamped_word_count": 70,
+    "word_error_rate": 0.0,
+    "cpu_transcription_seconds": 3.783,
+    "all_word_intervals_pass_api_validation": true,
+    "acoustic_word_boundary_accuracy_measured": false
+  },
+  "instrumental_full_pipeline": {
+    "title": "Afterglow",
+    "duration_seconds": 32.0,
+    "classification": "mixed_or_uncertain",
+    "classification_support": 0.223,
+    "accepted_provisionally": true,
+    "detected_chord_segments": 12,
+    "estimated_bpm": 90.1,
+    "estimated_key": "C major",
+    "lyrics_status": "no_vocals_detected",
+    "lyric_phrase_count": 0,
+    "valid_chord_and_lyric_timestamps": true,
+    "full_pipeline_seconds": 5.993
+  },
+  "limitations": [
+    "Single spoken synthetic fixture is not a real-speech corpus benchmark",
+    "No sung recordings evaluated",
+    "No French or Arabic acoustic evaluation",
+    "Zero word error rate applies only to the original spoken fixture",
+    "Timestamp structure validation does not establish acoustic alignment accuracy",
+    "Initial model-download time is not CPU inference latency"
+  ]
+}

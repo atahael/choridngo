@@ -1,0 +1,15 @@
+fastapi>=0.115,<1
+uvicorn[standard]>=0.34,<1
+sqlalchemy>=2.0,<3
+pydantic-settings>=2,<3
+python-multipart>=0.0.20
+httpx>=0.28,<1
+redis>=5,<7
+rq>=2,<3
+psycopg[binary]>=3,<4
+boto3>=1.35,<2
+numpy>=2.2,<3
+scipy>=1.15,<2
+soundfile>=0.13,<1
+imageio-ffmpeg>=0.6,<1
+alembic>=1.15,<2

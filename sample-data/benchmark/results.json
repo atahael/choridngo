@@ -1,0 +1,44 @@
+{
+  "dataset": "Choridngo generated guitar evaluation v1 (CC0-1.0)",
+  "evaluation_scope": "A synthetic functional benchmark only. Its results were inspected during baseline development; this is not an untouched research test set. It does not establish accuracy on real commercial recordings, vocals, distorted guitars, or unseen instruments.",
+  "duration_seconds": 48.0,
+  "reference_segments": 16,
+  "chord_vocabulary": [
+    "A7",
+    "Asus2",
+    "B",
+    "Bm",
+    "Bsus4",
+    "C#7",
+    "C#m7",
+    "Csus2",
+    "D",
+    "D#m",
+    "Dm7",
+    "Emaj7",
+    "F#",
+    "Fmaj7",
+    "G",
+    "Gsus4"
+  ],
+  "weighted_chord_accuracy": 0.9193,
+  "weighted_chord_accuracy_excluding_250ms_boundaries": 0.9375,
+  "boundary_tolerance_seconds": 0.25,
+  "reference_boundary_recall_within_250ms": 0.9333,
+  "median_nearest_boundary_error_seconds": 0.069,
+  "processing_seconds": 0.817,
+  "classification": {
+    "method": "harmonic-spectral baseline (experimental)",
+    "features": {
+      "rms": 0.1266,
+      "tonal_support": 0.845,
+      "chord_support": 1.029,
+      "active_pitch_classes": 3.0,
+      "silence_fraction": 0.0
+    },
+    "label": "music",
+    "confidence": 0.846,
+    "message": "Polyphonic tonal musical content detected. Vocal presence has not been established."
+  },
+  "method": "harmonic-NNLS-chroma + music-conditioned chord-template Viterbi v1.1"
+}

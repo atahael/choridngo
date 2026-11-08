@@ -1,0 +1,51 @@
+name: Production topology
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  production-stack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      APP_ENV: production
+      COOKIE_SECURE: "true"
+      ALLOWED_ORIGINS: https://localhost:3443
+      PUBLIC_API_URL: https://localhost:3444
+      POSTGRES_PASSWORD: ci-only-disposable-password
+      E2E_BASE_URL: https://localhost:3443
+      E2E_SELF_SIGNED_TLS: "1"
+      E2E_LARGE_AUDIO: ${{ github.workspace }}/.tmp/large-original.wav
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Prepare original fixture and isolated TLS
+        run: |
+          pip install numpy scipy soundfile
+          python scripts/create_large_fixture.py
+          mkdir -p .tmp/integration-certs
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -keyout .tmp/integration-certs/key.pem -out .tmp/integration-certs/cert.pem -subj /CN=localhost -addext 'subjectAltName=DNS:localhost,IP:127.0.0.1'
+      - name: Build and start PostgreSQL, Redis, API, RQ worker, frontend and TLS
+        run: docker compose -f docker-compose.yml -f deploy/compose.integration.yml up --build --wait --wait-timeout 180 -d
+      - name: Exercise the actual PostgreSQL and RQ upload path
+        run: python scripts/smoke.py --base-url https://localhost:3443 --ca-file .tmp/integration-certs/cert.pem --upload
+      - name: Install browser checks
+        working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps chrome
+      - name: Verify browser privacy, large direct uploads and synchronization
+        working-directory: frontend
+        run: npm run test:e2e
+      - name: Logs on failure
+        if: failure()
+        run: docker compose -f docker-compose.yml -f deploy/compose.integration.yml logs --no-color --tail 100
+      - name: Stop disposable stack
+        if: always()
+        run: docker compose -f docker-compose.yml -f deploy/compose.integration.yml down

@@ -1,0 +1,98 @@
+[
+  {
+    "start": 0.0,
+    "end": 3.0,
+    "chord": "D",
+    "confidence": 1.0
+  },
+  {
+    "start": 3.0,
+    "end": 6.0,
+    "chord": "Bm",
+    "confidence": 1.0
+  },
+  {
+    "start": 6.0,
+    "end": 9.0,
+    "chord": "G",
+    "confidence": 1.0
+  },
+  {
+    "start": 9.0,
+    "end": 12.0,
+    "chord": "A7",
+    "confidence": 1.0
+  },
+  {
+    "start": 12.0,
+    "end": 15.0,
+    "chord": "Emaj7",
+    "confidence": 1.0
+  },
+  {
+    "start": 15.0,
+    "end": 18.0,
+    "chord": "C#m7",
+    "confidence": 1.0
+  },
+  {
+    "start": 18.0,
+    "end": 21.0,
+    "chord": "Asus2",
+    "confidence": 1.0
+  },
+  {
+    "start": 21.0,
+    "end": 24.0,
+    "chord": "Bsus4",
+    "confidence": 1.0
+  },
+  {
+    "start": 24.0,
+    "end": 27.0,
+    "chord": "F#",
+    "confidence": 1.0
+  },
+  {
+    "start": 27.0,
+    "end": 30.0,
+    "chord": "D#m",
+    "confidence": 1.0
+  },
+  {
+    "start": 30.0,
+    "end": 33.0,
+    "chord": "B",
+    "confidence": 1.0
+  },
+  {
+    "start": 33.0,
+    "end": 36.0,
+    "chord": "C#7",
+    "confidence": 1.0
+  },
+  {
+    "start": 36.0,
+    "end": 39.0,
+    "chord": "Fmaj7",
+    "confidence": 1.0
+  },
+  {
+    "start": 39.0,
+    "end": 42.0,
+    "chord": "Dm7",
+    "confidence": 1.0
+  },
+  {
+    "start": 42.0,
+    "end": 45.0,
+    "chord": "Gsus4",
+    "confidence": 1.0
+  },
+  {
+    "start": 45.0,
+    "end": 48.0,
+    "chord": "Csus2",
+    "confidence": 1.0
+  }
+]

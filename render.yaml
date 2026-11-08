@@ -1,0 +1,70 @@
+# Review compute/disk costs before applying this blueprint to your account.
+services:
+  - type: web
+    name: choridngo-api
+    runtime: docker
+    plan: 2c-4g
+    region: frankfurt
+    dockerfilePath: backend/Dockerfile
+    dockerContext: .
+    dockerCommand: python -m backend.runtime
+    preDeployCommand: python -m alembic -c backend/alembic.ini upgrade head
+    healthCheckPath: /api/ready
+    disk:
+      name: choridngo-private-data
+      mountPath: /app/data
+      sizeGB: 20
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: JOB_MODE
+        value: rq
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: choridngo-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: choridngo-queue
+          property: connectionString
+      - key: STORAGE_DIR
+        value: /app/data/uploads
+      - key: MODEL_CACHE_DIR
+        value: /app/data/models
+      - key: HF_HOME
+        value: /app/data/models/huggingface
+      - key: INSTALL_TRANSCRIPTION
+        value: "true"
+      - key: WHISPER_MODEL
+        value: base
+      - key: WHISPER_CPU_THREADS
+        value: "2"
+      - key: INSTALL_CLASSIFIER
+        value: "true"
+      - key: AUDIO_CLASSIFIER_MODEL
+        value: MIT/ast-finetuned-audioset-10-10-0.4593
+      - key: OMP_NUM_THREADS
+        value: "2"
+      - key: MKL_NUM_THREADS
+        value: "2"
+      - key: YOUTUBE_API_KEY
+        sync: false
+  - type: keyvalue
+    name: choridngo-queue
+    region: frankfurt
+    plan: 256mb
+    maxmemoryPolicy: noeviction
+    ipAllowList: []
+databases:
+  - name: choridngo-db
+    region: frankfurt
+    plan: 0.1c-256mb
+    diskSizeGB: 5
+    databaseName: choridngo
+    user: choridngo
+    ipAllowList: []

@@ -1,0 +1,16 @@
+# Overlay for an isolated Linux Docker production-mode integration test.
+services:
+  frontend:
+    environment:
+      VERCEL: "1"
+  tls:
+    image: nginx:stable-alpine
+    ports:
+      - 127.0.0.1:3443:3443
+      - 127.0.0.1:3444:3444
+    volumes:
+      - ./deploy/nginx.integration.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./.tmp/integration-certs:/etc/nginx/certs:ro
+    depends_on:
+      frontend:
+        condition: service_started

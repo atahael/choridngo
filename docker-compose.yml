@@ -1,0 +1,134 @@
+name: choridngo
+
+x-backend-build: &backend-build
+  context: .
+  dockerfile: backend/Dockerfile
+  args:
+    INSTALL_TRANSCRIPTION: ${INSTALL_TRANSCRIPTION:-false}
+    INSTALL_CLASSIFIER: ${INSTALL_CLASSIFIER:-false}
+
+x-backend-environment: &backend-environment
+  APP_ENV: ${APP_ENV:-development}
+  DATABASE_URL: postgresql+psycopg://choridngo:${POSTGRES_PASSWORD:-choridngo-development-only}@postgres:5432/choridngo
+  STORAGE_DIR: /app/data/uploads
+  JOB_MODE: rq
+  REDIS_URL: redis://redis:6379/0
+  ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
+  COOKIE_SECURE: ${COOKIE_SECURE:-false}
+  SESSION_DAYS: ${SESSION_DAYS:-30}
+  RETENTION_DAYS: ${RETENTION_DAYS:-30}
+  MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-100}
+  MAX_DURATION_SECONDS: ${MAX_DURATION_SECONDS:-1200}
+  PUBLIC_API_URL: ${PUBLIC_API_URL:-}
+  MAX_ACTIVE_JOBS_PER_OWNER: ${MAX_ACTIVE_JOBS_PER_OWNER:-2}
+  MAX_QUEUED_JOBS: ${MAX_QUEUED_JOBS:-50}
+  OWNER_STORAGE_MB: ${OWNER_STORAGE_MB:-1024}
+  MIN_STORAGE_FREE_MB: ${MIN_STORAGE_FREE_MB:-512}
+  RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-90}
+  UPLOAD_LIMIT_PER_HOUR: ${UPLOAD_LIMIT_PER_HOUR:-12}
+  YOUTUBE_API_KEY: ${YOUTUBE_API_KEY:-}
+  WHISPER_MODEL: ${WHISPER_MODEL:-}
+  AUDIO_CLASSIFIER_MODEL: ${AUDIO_CLASSIFIER_MODEL:-}
+  AUDIO_CLASSIFIER_DEVICE: ${AUDIO_CLASSIFIER_DEVICE:-cpu}
+  AUDIO_CLASSIFIER_LOCAL_FILES_ONLY: ${AUDIO_CLASSIFIER_LOCAL_FILES_ONLY:-false}
+  WHISPER_DEVICE: ${WHISPER_DEVICE:-cpu}
+  WHISPER_COMPUTE_TYPE: ${WHISPER_COMPUTE_TYPE:-int8}
+  WHISPER_CPU_THREADS: ${WHISPER_CPU_THREADS:-4}
+  WHISPER_LOCAL_FILES_ONLY: ${WHISPER_LOCAL_FILES_ONLY:-false}
+  MODEL_CACHE_DIR: /app/.cache/models
+  S3_BUCKET: ${S3_BUCKET:-}
+  S3_ENDPOINT_URL: ${S3_ENDPOINT_URL:-}
+  S3_REGION: ${S3_REGION:-us-east-1}
+  AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+  AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+  AWS_SESSION_TOKEN: ${AWS_SESSION_TOKEN:-}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: choridngo
+      POSTGRES_USER: choridngo
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-choridngo-development-only}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U choridngo -d choridngo]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: [redis-server, --appendonly, "yes"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  migrate:
+    build: *backend-build
+    environment: *backend-environment
+    command: [alembic, -c, backend/alembic.ini, upgrade, head]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    build: *backend-build
+    environment: *backend-environment
+    volumes:
+      - audio-data:/app/data
+      - model-cache:/app/.cache
+    ports:
+      - 127.0.0.1:8000:8000
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/ready', timeout=5)"]
+      interval: 10s
+      timeout: 6s
+      retries: 20
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  worker:
+    build: *backend-build
+    environment: *backend-environment
+    command: [python, -m, backend.workers.worker]
+    volumes:
+      - audio-data:/app/data
+      - model-cache:/app/.cache
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    environment:
+      BACKEND_URL: http://api:8000
+    ports:
+      - 127.0.0.1:3000:3000
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+  redis-data:
+  audio-data:
+  model-cache:

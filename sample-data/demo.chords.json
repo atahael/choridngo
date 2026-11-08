@@ -1,0 +1,77 @@
+{
+  "duration": 32.0,
+  "chords": [
+    {
+      "start": 0.0,
+      "end": 2.667,
+      "chord": "C",
+      "confidence": 1.0
+    },
+    {
+      "start": 2.667,
+      "end": 5.333,
+      "chord": "G",
+      "confidence": 1.0
+    },
+    {
+      "start": 5.333,
+      "end": 8.0,
+      "chord": "Am",
+      "confidence": 1.0
+    },
+    {
+      "start": 8.0,
+      "end": 10.667,
+      "chord": "F",
+      "confidence": 1.0
+    },
+    {
+      "start": 10.667,
+      "end": 13.333,
+      "chord": "C",
+      "confidence": 1.0
+    },
+    {
+      "start": 13.333,
+      "end": 16.0,
+      "chord": "G",
+      "confidence": 1.0
+    },
+    {
+      "start": 16.0,
+      "end": 18.667,
+      "chord": "Am",
+      "confidence": 1.0
+    },
+    {
+      "start": 18.667,
+      "end": 21.333,
+      "chord": "F",
+      "confidence": 1.0
+    },
+    {
+      "start": 21.333,
+      "end": 24.0,
+      "chord": "Dm7",
+      "confidence": 1.0
+    },
+    {
+      "start": 24.0,
+      "end": 26.667,
+      "chord": "G7",
+      "confidence": 1.0
+    },
+    {
+      "start": 26.667,
+      "end": 29.333,
+      "chord": "Cmaj7",
+      "confidence": 1.0
+    },
+    {
+      "start": 29.333,
+      "end": 32.0,
+      "chord": "C",
+      "confidence": 1.0
+    }
+  ]
+}
