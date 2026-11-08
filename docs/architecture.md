@@ -13,6 +13,9 @@ Browser
           bounded decoder -> content checks -> chroma/chord inference
                           -> tempo/key estimates
                           -> optional faster-whisper -> validated timestamps
+
+  recording -> scoped one-use ticket -> direct FastAPI upload (bypasses Vercel)
+  playback  -> owner-authenticated redirect -> expiring direct media ticket
 ```
 
 ## Data boundaries
@@ -20,8 +23,9 @@ Browser
 - Uploaded audio never comes from the YouTube player. The metadata resolver talks only to Google's documented videos endpoint using a validated video ID.
 - Analysis and history are scoped to a randomly generated, HttpOnly browser-session cookie. This MVP has anonymous private workspaces, not account login. Losing that cookie loses access to that browser's history.
 - Secure production cookies use a `__Host-` prefix. Production configuration requires HTTPS origins and a Redis-backed RQ worker.
-- Private audio and exports require the same owner checks as analysis JSON. The included original demo is intentionally public.
-- The Next.js proxy uses a server-controlled `BACKEND_URL`; a client cannot choose an upstream host. Keep this variable private and restrict backend network access.
+- Private audio and exports require the same owner checks as analysis JSON. Playback uses a resource-scoped, expiring read ticket after that check. The included original demo is intentionally public.
+- The Next.js proxy uses a server-controlled `BACKEND_URL`; a client cannot choose an upstream host. Keep this variable private. The backend accepts exact configured frontend origins; cross-site direct uploads require a valid bearer ticket and never use browser-session credentials.
+- Upload tickets bind the owner, metadata and exact file size, expire after ten minutes, and are consumed once. Pending tickets and active jobs count toward queue and workspace-storage limits. PostgreSQL serializes admission decisions, and request bodies remain bounded while streamed.
 - Audio content and transcribed lyrics remain private to their workspace. No lyrics-site scraper or public-sharing route is included.
 
 ## Analysis and uncertainty
@@ -44,6 +48,8 @@ Uploads keep their original source and receive a private stereo 44.1 kHz PCM16 W
 
 ## Deployment boundaries
 
-The frontend can run as a Next.js server or on Vercel. Long-running analysis belongs on a container host or VM with a separate RQ worker. PostgreSQL, Redis, and object storage must share the intended private deployment boundary. Horizontal API replicas require shared database, queue, and storage. Local mode uses a single thread worker and process-local rate limiting; RQ mode uses Redis for shared rate limits.
+The selected release runs Next.js on Vercel and a supervised API, RQ worker and retention process on one Render instance sharing a persistent private disk. PostgreSQL and Redis stay on the provider's private network. The unit exits if a child exits, and startup repairs interrupted processing. `/api/health` checks liveness; `/api/ready` checks migrations, database, storage, Redis and a fresh worker heartbeat.
 
-See [deployment.md](deployment.md) for production configuration and [testing.md](testing.md) for verification and accuracy limits.
+The separate-service Compose layout remains useful where containers share a named volume. Horizontal API replicas require shared database, queue, and source-file storage; the single Render disk deployment cannot horizontally scale. Local mode uses a single thread worker and process-local rate limiting; RQ mode uses Redis for shared rate limits.
+
+See [production-release.md](production-release.md) for the selected hosting setup and [testing.md](testing.md) for verification and accuracy limits.

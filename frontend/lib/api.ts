@@ -100,11 +100,13 @@ export async function uploadAudio(
       try {
         result = JSON.parse(request.responseText);
       } catch {
+        cancel();
         reject(new Error("The upload service returned an invalid response."));
         return;
       }
       if (request.status >= 200 && request.status < 300) resolve(result);
-      else
+      else {
+        cancel();
         reject(
           new Error(
             typeof result.detail === "string"
@@ -112,6 +114,7 @@ export async function uploadAudio(
               : "The recording could not be uploaded.",
           ),
         );
+      }
     };
     const data = new FormData();
     data.set("file", file);

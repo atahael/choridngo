@@ -22,7 +22,10 @@ def archive_audio(settings: Settings, path: Path, key: str) -> str | None:
 
 
 def audio_url(settings: Settings, key: str) -> str:
-    return client(settings).generate_presigned_url("get_object", Params={"Bucket": settings.s3_bucket, "Key": key}, ExpiresIn=300)
+    # Use the same bounded practice-session lifetime as local media tickets.
+    # A five-minute URL can expire before a longer recording needs its next
+    # range request, leaving playback and seeking broken mid-session.
+    return client(settings).generate_presigned_url("get_object", Params={"Bucket": settings.s3_bucket, "Key": key}, ExpiresIn=settings.playback_ticket_seconds)
 
 
 def delete_audio(settings: Settings, key: str | None) -> None:

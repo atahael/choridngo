@@ -70,15 +70,16 @@ def get_job(job_id: str, request: Request, db) -> Job:
         cutoff = datetime.now(timezone.utc) - timedelta(seconds=3900)
         updated = job.updated_at if job.updated_at.tzinfo else job.updated_at.replace(tzinfo=timezone.utc)
         if updated < cutoff:
-            db.execute(update(Job).where(Job.id == job.id, Job.status == "processing", Job.updated_at < cutoff).values(
+            repaired = db.execute(update(Job).where(Job.id == job.id, Job.status == "processing", Job.updated_at < cutoff).values(
                 status="failed", stage="Worker interrupted", retryable=job.attempts < 3,
                 error="The analysis worker exceeded its processing window. Retry when the service is available.",
                 updated_at=datetime.now(timezone.utc)).execution_options(synchronize_session=False))
+            if repaired.rowcount == 1:
+                record=db.get(Analysis,job.analysis_id)
+                if record:
+                    record.reserved_bytes=0
             db.commit()
             db.refresh(job)
-            record=db.get(Analysis,job.analysis_id)
-            if record:
-                record.reserved_bytes=0;db.commit()
     return job
 
 
@@ -129,15 +130,33 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         started=time.monotonic()
         try:
             if request.method in {"POST", "PATCH", "DELETE"}:
-                check_write_origin(request)
+                check_write_origin(request, allow_cross_site_bearer=request.url.path == "/api/analysis/upload-direct")
                 if request.method=="POST" and request.url.path.endswith(("/upload","/upload-direct","/lyrics")):
                     with sessions() as authentication_db:
                         if request.url.path.endswith("/upload-direct"):
                             authorization=request.headers.get("authorization","")
                             secret=authorization[7:] if authorization.startswith("Bearer ") else ""
+                            lock_admission(authentication_db)
                             grant=authentication_db.get(TransferTicket,session_hash(secret)) if len(secret)==64 else None
-                            if not grant or grant.purpose!="upload" or grant.consumed or grant.expires_at.replace(tzinfo=timezone.utc)<=datetime.now(timezone.utc):
+                            now=datetime.now(timezone.utc)
+                            if not grant or grant.purpose!="upload" or grant.consumed or grant.resource_id is not None or grant.expires_at.replace(tzinfo=timezone.utc)<=now:
                                 raise HTTPException(401,"A valid, unused upload ticket is required.")
+                            identity=authentication_db.get(OwnerSession,grant.owner_id)
+                            if identity is None or identity.expires_at.replace(tzinfo=timezone.utc)<=now:
+                                raise HTTPException(401,"The workspace for this upload has expired.")
+                            claimed=authentication_db.execute(update(TransferTicket).where(
+                                TransferTicket.id==grant.id,TransferTicket.purpose=="upload",
+                                TransferTicket.consumed.is_(False),TransferTicket.resource_id.is_(None),
+                                TransferTicket.expires_at>now,
+                            ).values(consumed=True).execution_options(synchronize_session=False))
+                            if claimed.rowcount!=1:
+                                raise HTTPException(401,"A valid, unused upload ticket is required.")
+                            # Bind the one-use claim before FastAPI can parse or spool multipart.
+                            # The row continues reserving capacity until a persisted analysis
+                            # replaces that reservation or this request's finally block releases it.
+                            authentication_db.commit()
+                            request.state.upload_ticket_id=grant.id
+                            request.state.upload_body_limit=int(grant.payload["size"])+1024*1024
                         else:
                             owner(request,authentication_db)
                 length = request.headers.get("content-length")
@@ -150,6 +169,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                         raise HTTPException(400, "Invalid Content-Length header.")
                     is_upload=request.url.path.endswith(("/upload","/upload-direct"))
                     limit = (settings.max_upload_mb * 1024 * 1024 + 1024 * 1024) if is_upload else 3 * 1024 * 1024
+                    limit=min(limit,getattr(request.state,"upload_body_limit",limit))
                     if length_int > limit:
                         raise HTTPException(413, "Request exceeds the upload size limit.")
                     received=0
@@ -183,6 +203,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         except Exception:
             logger.exception("Unhandled API failure request_id=%s",request_id)
             response=JSONResponse({"detail":"The service could not complete this request. Please retry.","request_id":request_id},status_code=500)
+        finally:
+            claimed_ticket=getattr(request.state,"upload_ticket_id",None)
+            if claimed_ticket:
+                try:
+                    with sessions() as cleanup_db:
+                        cleanup_db.execute(delete(TransferTicket).where(
+                            TransferTicket.id==claimed_ticket,TransferTicket.purpose=="upload",
+                            TransferTicket.consumed.is_(True),TransferTicket.resource_id.is_(None),
+                        ))
+                        cleanup_db.commit()
+                except Exception:
+                    logger.exception("Unable to release incomplete upload claim request_id=%s",request_id)
         response.headers["Cache-Control"] = "no-store"
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Request-ID"]=request_id
@@ -252,7 +284,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         target = settings.storage_dir / f"{analysis_id}{extension}"
         size = 0
         try:
-            admit(db,settings,identity.id,expected_size or settings.max_upload_mb*1024*1024)
+            claimed_ticket=getattr(request.state,"upload_ticket_id",None)
+            admit(db,settings,identity.id,expected_size or settings.max_upload_mb*1024*1024,exclude_ticket=claimed_ticket)
             with target.open("xb") as output:
                 while chunk := await file.read(1024 * 1024):
                     if size == 0:
@@ -275,6 +308,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                               youtube_video_id=youtube_video_id or None,storage_bytes=size,reserved_bytes=playback_reservation(settings))
             job = Job(id=job_id, analysis_id=analysis_id, owner_id=identity.id, transcribe=transcribe, language=language or None)
             db.add_all([record, job])
+            if claimed_ticket:
+                grant=db.get(TransferTicket,claimed_ticket)
+                if grant is None or not grant.consumed or grant.resource_id is not None or grant.owner_id!=identity.id:
+                    raise HTTPException(401,"The upload authorization is no longer valid. Please choose the file again.")
+                grant.resource_id=analysis_id
             db.commit()
             try:
                 runner.submit(job_id)
@@ -320,24 +358,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.post("/api/analysis/upload-direct",status_code=202)
     async def upload_direct(request:Request,file:UploadFile=File(...),db=Depends(db_session)):
-        authorization=request.headers.get("authorization","")
-        token=authorization.removeprefix("Bearer ") if authorization.startswith("Bearer ") else ""
-        if len(token)!=64:
+        claimed_ticket=getattr(request.state,"upload_ticket_id",None)
+        if not claimed_ticket:
             raise HTTPException(401,"An authorized upload ticket is required.")
         lock_admission(db)
-        ticket=db.get(TransferTicket,session_hash(token))
+        ticket=db.get(TransferTicket,claimed_ticket)
         now=datetime.now(timezone.utc)
-        if ticket is None or ticket.purpose!="upload" or ticket.consumed or ticket.expires_at.replace(tzinfo=timezone.utc)<=now:
+        if ticket is None or ticket.purpose!="upload" or not ticket.consumed or ticket.resource_id is not None or ticket.expires_at.replace(tzinfo=timezone.utc)<=now:
             raise HTTPException(401,"This upload ticket is invalid, expired, or already used. Please choose the file again.")
-        claimed=db.execute(update(TransferTicket).where(TransferTicket.id==ticket.id,TransferTicket.consumed.is_(False)).values(consumed=True))
-        if claimed.rowcount!=1:
-            raise HTTPException(409,"This upload ticket has already been used.")
         payload=ticket.payload
         identity=db.get(OwnerSession,ticket.owner_id)
         if identity is None or identity.expires_at.replace(tzinfo=timezone.utc)<=now:
             raise HTTPException(401,"The workspace for this upload has expired.")
-        # Consume before receiving bytes: one ticket can create at most one analysis.
-        db.commit()
         file.filename=payload["filename"]
         return await upload_core(request,file,payload["rights_confirmed"],payload["title"],payload["youtube_video_id"],payload["transcribe"],payload["language"],db,identity,payload["size"])
 

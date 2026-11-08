@@ -1,5 +1,9 @@
 name: Check Choridngo
-on: [push, pull_request]
+on:
+  push:
+    paths-ignore: ['**/*.md', 'docs/**', 'LICENSE']
+  pull_request:
+    paths-ignore: ['**/*.md', 'docs/**', 'LICENSE']
 permissions:
   contents: read
 jobs:

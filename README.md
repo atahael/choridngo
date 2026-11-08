@@ -119,7 +119,7 @@ Never put service credentials in `NEXT_PUBLIC_*` variables, source code, or clie
 
 ## Verification
 
-The current production-hardening suite passes 71 backend tests and 7 frontend unit tests. Direct upload and private playback of a 5.6 MB original recording were exercised with a Vercel-sized gateway cap. Provider manifests pass official-schema validation. [Real-recording measurements](docs/third-party-fixtures.md) are recorded separately and remain experimental; manual correction is expected.
+The production-hardening suite passes 90 backend tests and 10 frontend unit tests. Eight combined browser/accessibility scenarios passed in Linux Docker CI with HTTPS, PostgreSQL and Redis/RQ, including direct upload and private playback of a 5.6 MB original recording behind a Vercel-sized gateway cap. Provider manifests pass official-schema validation. [Real-recording measurements](docs/third-party-fixtures.md) remain experimental; manual correction is expected.
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest backend/tests -q
@@ -135,9 +135,9 @@ cd ..
 
 [testing.md](docs/testing.md) records the scope, actual results when available, and the distinction between synthetic validation and real-recording accuracy. An included CC0 synthetic benchmark is useful for regression testing; no broad real-recording recognition-accuracy claim is made.
 
-Executed verification: **58 backend tests, 7 frontend unit tests, 6 browser integration tests, and 1 additional accessibility test passed**. TypeScript checking, the Next.js 16.4.5 production build, a fresh SQLite migration, and an actual 32-second upload through the Next.js proxy also passed. Browser checks covered playback, seeking, capo/transposition, loops, saved settings, lyric import/correction, private access, and a 390-pixel mobile viewport. The additional paused-YouTube-seek regression used a controlled IFrame API test double with real uploaded/analysed audio; it was not a live YouTube playback test.
+TypeScript checking, the Next.js 16.4.5 production build, both database migrations, and actual original-audio uploads also passed. Browser checks cover playback, seeking, capo/transposition, loops, saved settings, lyric import/correction, private access, large direct transfers, accessibility and a 390-pixel mobile viewport. The paused-YouTube-seek regression uses a controlled IFrame API test double with real uploaded/analysed audio; it does not verify live YouTube playback.
 
-The combined seven browser/accessibility scenarios also passed against the built standalone frontend in 24.8 seconds. Its live upload smoke passed using an isolated local API/SQLite instance. The documented Windows launcher was separately started and passed the real upload smoke through `http://localhost:3000`. These checks do not validate the Docker or production RQ/PostgreSQL runtime.
+The documented Windows launcher was separately started and passed the real upload smoke through `http://localhost:3000`. The Linux production workflow builds the actual containers and checks real PostgreSQL/RQ processing. Cloud publication still requires the owner's hosting connections; passing CI does not create a live Vercel/Render deployment.
 
 With both services running on ports 3000 and 8000 and Google Chrome installed:
 
@@ -146,7 +146,7 @@ cd frontend
 npm run test:e2e
 ```
 
-The supplied Playwright configuration uses the installed Chrome channel. For Playwright-managed Chromium instead, run `npx playwright install chromium` and remove the `channel: "chrome"` setting in `frontend/playwright.config.ts`. CI is configured for backend/unit/build checks but was not executed remotely during this implementation.
+The supplied Playwright configuration uses the installed Chrome channel. For Playwright-managed Chromium instead, run `npx playwright install chromium` and remove the `channel: "chrome"` setting in `frontend/playwright.config.ts`. Remote runs and their scope are recorded in [testing.md](docs/testing.md).
 
 ## Repository structure
 

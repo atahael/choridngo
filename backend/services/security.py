@@ -87,9 +87,14 @@ def ensure_owner_session(request: Request, response: Response, db) -> OwnerSessi
         return record
 
 
-def check_write_origin(request: Request) -> None:
+def check_write_origin(request: Request, *, allow_cross_site_bearer: bool = False) -> None:
     origin = request.headers.get("origin")
     if origin and origin.rstrip("/") not in request.app.state.settings.origins:
         raise HTTPException(403, "This request origin is not allowed.")
     if request.headers.get("sec-fetch-site") == "cross-site":
-        raise HTTPException(403, "Cross-site writes are not allowed.")
+        # A frontend and its API may use different registrable domains. Only
+        # the cookie-free upload route may cross that boundary, and its caller
+        # must validate the scoped bearer ticket before parsing the body.
+        # Cookie-authenticated writes retain the stricter CSRF boundary.
+        if not (allow_cross_site_bearer and origin in request.app.state.settings.origins):
+            raise HTTPException(403, "Cross-site writes are not allowed.")

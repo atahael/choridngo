@@ -21,6 +21,9 @@ test("large audio bypasses the gateway and remains privately playable", async ({
     .click();
   const request = await posted;
   expect(new URL(request.url()).origin).not.toBe(new URL(page.url()).origin);
+  if (process.env.E2E_CROSS_SITE === "1") {
+    expect(await request.headerValue("sec-fetch-site")).toBe("cross-site");
+  }
   await expect(
     page.getByRole("heading", { name: "Large authorized recording" }),
   ).toBeVisible({ timeout: 60000 });

@@ -1,5 +1,9 @@
 # Overlay for an isolated Linux Docker production-mode integration test.
 services:
+  api:
+    command: [python, -m, backend.runtime]
+  worker:
+    profiles: [separate-worker]
   frontend:
     environment:
       VERCEL: "1"

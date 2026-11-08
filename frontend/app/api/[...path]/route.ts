@@ -35,7 +35,7 @@ async function proxy(
   }
   if (Number(request.headers.get("content-length") || 0) > MAX_BODY)
     return Response.json(
-      { detail: "The maximum upload size is 100 MB." },
+      { detail: "This request is too large. Use the audio upload form for recordings." },
       { status: 413 },
     );
   const base = new URL(process.env.BACKEND_URL || "http://127.0.0.1:8000");
@@ -74,7 +74,7 @@ async function proxy(
         if (bytes > MAX_BODY) {
           await reader.cancel();
           return Response.json(
-            { detail: "The maximum upload size is 100 MB." },
+            { detail: "This request is too large. Use the audio upload form for recordings." },
             { status: 413 },
           );
         }
@@ -123,7 +123,7 @@ async function proxy(
     return Response.json(
       {
         detail:
-          "The analysis service is unavailable. Start the Python backend and try again.",
+          "The analysis service is unavailable. Please try again shortly.",
       },
       { status: 503 },
     );

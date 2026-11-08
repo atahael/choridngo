@@ -15,7 +15,10 @@ def playback_reservation(settings):
 def admit(db,settings,owner_id,incoming_bytes,exclude_ticket=None):
     lock_admission(db)
     now=datetime.now(timezone.utc)
-    pending=list(db.scalars(select(TransferTicket).where(TransferTicket.purpose=="upload",TransferTicket.consumed.is_(False),TransferTicket.expires_at>now)))
+    # A claimed request may still be streaming its body. Count it until its
+    # persisted analysis atomically replaces this reservation, even after its
+    # one-use ticket has been consumed.
+    pending=list(db.scalars(select(TransferTicket).where(TransferTicket.purpose=="upload",TransferTicket.resource_id.is_(None),TransferTicket.expires_at>now)))
     pending=[t for t in pending if t.id!=exclude_ticket]
     active=list(db.execute(select(Job.owner_id).where(Job.status.in_(["queued","processing"]))).scalars())
     if len(active)+len(pending)>=settings.max_queued_jobs:
@@ -26,6 +29,11 @@ def admit(db,settings,owner_id,incoming_bytes,exclude_ticket=None):
     reserved=sum(int(t.payload.get("size",0))+playback_reservation(settings) for t in pending if t.owner_id==owner_id)
     if used+reserved+incoming_bytes+playback_reservation(settings)>settings.owner_storage_mb*1024*1024:
         raise HTTPException(413,"Your private workspace storage budget is full. Delete previous recordings before uploading more.")
-    required=(settings.min_storage_free_mb*1024*1024)+incoming_bytes+playback_reservation(settings)
+    # Existing source/playback files are already reflected in disk_usage.free.
+    # Outstanding promises are not: include every workspace's queued playback
+    # and upload tickets so concurrent owners cannot overcommit the same disk.
+    queued_disk=db.scalar(select(func.coalesce(func.sum(Analysis.reserved_bytes),0))) or 0
+    pending_disk=sum(int(t.payload.get("size",0))+playback_reservation(settings) for t in pending)
+    required=(settings.min_storage_free_mb*1024*1024)+incoming_bytes+playback_reservation(settings)+queued_disk+pending_disk
     if shutil.disk_usage(settings.storage_dir).free<required:
         raise HTTPException(503,"Audio storage is temporarily at capacity. Please try again later.")

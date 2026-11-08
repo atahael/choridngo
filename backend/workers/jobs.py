@@ -186,10 +186,15 @@ class JobRunner:
                     logger.exception("Unable to recover queued analysis jobs")
                 unavailable = True
                 with sessions() as db:
-                    db.execute(update(Job).where(Job.id == job_id, Job.status == "queued").values(
+                    changed = db.execute(update(Job).where(Job.id == job_id, Job.status == "queued").values(
                         status="failed", stage="Queue unavailable", retryable=True,
                         error="The analysis queue was unavailable during recovery. Retry when the worker is available.",
                         updated_at=datetime.now(timezone.utc)))
+                    if changed.rowcount == 1:
+                        entry = db.get(Job, job_id)
+                        record = db.get(Analysis, entry.analysis_id) if entry else None
+                        if record:
+                            record.reserved_bytes = 0
                     db.commit()
 
     def shutdown(self) -> None:

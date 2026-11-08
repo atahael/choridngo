@@ -1,5 +1,10 @@
 name: Production topology
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    paths-ignore: ['**/*.md', 'docs/**', 'LICENSE']
+  pull_request:
+    paths-ignore: ['**/*.md', 'docs/**', 'LICENSE']
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -9,10 +14,11 @@ jobs:
     env:
       APP_ENV: production
       COOKIE_SECURE: "true"
-      ALLOWED_ORIGINS: https://localhost:3443
-      PUBLIC_API_URL: https://localhost:3444
+      ALLOWED_ORIGINS: https://studio.choridngo.test:3443
+      PUBLIC_API_URL: https://api.choridngo-backend.test:3444
       POSTGRES_PASSWORD: ci-only-disposable-password
-      E2E_BASE_URL: https://localhost:3443
+      E2E_BASE_URL: https://studio.choridngo.test:3443
+      E2E_CROSS_SITE: "1"
       E2E_SELF_SIGNED_TLS: "1"
       E2E_LARGE_AUDIO: ${{ github.workspace }}/.tmp/large-original.wav
     steps:
@@ -30,11 +36,12 @@ jobs:
           pip install numpy scipy soundfile
           python scripts/create_large_fixture.py
           mkdir -p .tmp/integration-certs
-          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -keyout .tmp/integration-certs/key.pem -out .tmp/integration-certs/cert.pem -subj /CN=localhost -addext 'subjectAltName=DNS:localhost,IP:127.0.0.1'
-      - name: Build and start PostgreSQL, Redis, API, RQ worker, frontend and TLS
+          echo '127.0.0.1 studio.choridngo.test api.choridngo-backend.test' | sudo tee -a /etc/hosts
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -keyout .tmp/integration-certs/key.pem -out .tmp/integration-certs/cert.pem -subj /CN=studio.choridngo.test -addext 'subjectAltName=DNS:studio.choridngo.test,DNS:api.choridngo-backend.test'
+      - name: Build and start PostgreSQL, Redis, supervised backend, frontend and TLS
         run: docker compose -f docker-compose.yml -f deploy/compose.integration.yml up --build --wait --wait-timeout 180 -d
       - name: Exercise the actual PostgreSQL and RQ upload path
-        run: python scripts/smoke.py --base-url https://localhost:3443 --ca-file .tmp/integration-certs/cert.pem --upload
+        run: python scripts/smoke.py --base-url "$E2E_BASE_URL" --ca-file .tmp/integration-certs/cert.pem --upload
       - name: Install browser checks
         working-directory: frontend
         run: |
@@ -43,9 +50,29 @@ jobs:
       - name: Verify browser privacy, large direct uploads and synchronization
         working-directory: frontend
         run: npm run test:e2e
+      - name: Verify idle worker readiness across heartbeat intervals
+        run: |
+          python - <<'PY'
+          import json, os, ssl, time, urllib.request
+          context = ssl.create_default_context(cafile='.tmp/integration-certs/cert.pem')
+          for attempt in range(4):
+              time.sleep(45)
+              with urllib.request.urlopen(os.environ['E2E_BASE_URL'] + '/api/ready', context=context, timeout=10) as response:
+                  result = json.load(response)
+              assert result['ready'], result
+              print('PASS: idle supervised worker ready after', (attempt + 1) * 45, 'seconds', flush=True)
+          PY
       - name: Logs on failure
         if: failure()
         run: docker compose -f docker-compose.yml -f deploy/compose.integration.yml logs --no-color --tail 100
+      - name: Preserve failed browser traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-browser-failures
+          path: frontend/test-results/
+          retention-days: 7
+          if-no-files-found: ignore
       - name: Stop disposable stack
         if: always()
         run: docker compose -f docker-compose.yml -f deploy/compose.integration.yml down

@@ -66,7 +66,9 @@ The Windows script needs an installed offline voice. Other systems can supply an
 
 ## Recorded results
 
-Production hardening added scoped direct transfers, bounded chunked requests, quotas, readiness and restart recovery. The latest local backend run passed **71 tests** in 7.23 seconds (one Starlette/httpx deprecation warning). Frontend unit/type/build checks passed. The direct-transfer browser test successfully uploaded and played a 5,644,844-byte original WAV with the frontend gateway capped below Vercel's payload limit. A transient loop-seek stall was investigated and a guard prevents issuing another loop seek while the media element is still seeking; final combined browser results are recorded with the production release.
+Production hardening added scoped direct transfers, bounded chunked requests, quotas, readiness and restart recovery. The latest local backend run passed **90 tests** in 7.56 seconds (one Starlette/httpx deprecation warning); **10 frontend unit tests**, TypeScript and the production build passed. Regression tests hold an upload stream open to prove replay rejection before body reads and continued capacity reservation. They also exercise cross-site uploads, failed-body cleanup, promised disk space across workspaces, worker heartbeats, recovery races and S3 URL lifetime.
+
+The first Linux production run passed all **8 combined browser/accessibility scenarios** in 40 seconds and the real PostgreSQL/RQ smoke upload. It successfully uploaded and played a 5,644,844-byte original WAV with the frontend gateway capped below Vercel's payload limit. The follow-up workflow uses separate registrable hostnames, asserts the browser sends `Sec-Fetch-Site: cross-site`, runs the combined backend supervisor, and checks readiness over three idle minutes.
 
 Provider manifests validate against the official Render and Vercel schemas. [Real performed recordings](third-party-fixtures.md) were also evaluated: the small six-recording GuitarSet development subset measured 59.57% root accuracy and 54.83% exact supported-quality accuracy on the covered reference duration with the AST/music-conditioned configuration. These are limited, inspected development measurements. The historical singing fixture returned no reliable transcript. The 91.93% synthetic score must not be presented as real-song accuracy.
 
@@ -74,25 +76,25 @@ The following checks were actually executed during implementation:
 
 | Check | Result |
 | --- | --- |
-| Backend `pytest backend/tests -q` | 58 tests passed in 5.42 seconds; one Starlette/httpx deprecation warning was reported. |
-| Frontend `npm test` | 7 unit tests passed. |
+| Backend `pytest backend/tests -q` | 90 tests passed in 7.56 seconds; one Starlette/httpx deprecation warning. |
+| Frontend `npm test` | 10 unit tests passed. |
 | Frontend `npm run typecheck` | Passed TypeScript checking. |
 | Frontend `npm run build` | Next.js 16.4.5 production build passed. |
-| Playwright browser integration | 6 tests passed: playback/seek/capo/transpose/loop/preferences, actual upload/corrections/lyrics/private access/exports, YouTube authorization/error flow, mobile layout, desktop homepage, and paused native-YouTube-seek synchronization using a controlled IFrame API test double with real uploaded/analysed audio. The latter does not verify live YouTube playback. |
-| Additional accessibility test | 1 axe test passed on homepage and studio for WCAG A/AA checks after contrast corrections. |
+| Playwright browser integration | 7 integration tests passed in Linux Docker CI: playback/seek/capo/transpose/loop/preferences, actual upload/corrections/lyrics/private access/exports, YouTube authorization/error flow, mobile layout, desktop homepage, paused YouTube seek using an IFrame API test double, and large direct upload/private playback. The test double does not verify live YouTube playback. |
+| Accessibility | 1 axe test passed on homepage and studio for WCAG A/AA checks; included in the combined 8 scenarios. |
 | Live smoke through Next.js proxy | Passed actual 32-second original-audio upload, background analysis, 12 detected segments, persistence, and valid non-overlapping timestamps. |
 | Standalone production frontend | All 7 combined browser/accessibility scenarios passed in 24.8 seconds, and the real-upload smoke test passed through the standalone artifact. It used an isolated local API/SQLite instance; this does not validate the production RQ/PostgreSQL or Docker runtime. |
-| Fresh SQLite Alembic upgrade | Passed. |
+| Fresh SQLite Alembic upgrade | Both revisions passed through `0002_transfers_and_quotas`; PostgreSQL migrations also passed in Linux CI. |
 | Audio-engine test subset | 13 tests passed; included in the backend coverage, not an additional application-level count. |
 | Synthetic waveform benchmark | Executed; measured results and scope are documented above. |
 | PowerShell launcher syntax | Parsed successfully. |
 | Windows launcher runtime | Started both services with `scripts/dev.ps1`; the real upload smoke test passed through its printed `http://localhost:3000` URL. |
 | Smoke-script Python compilation | Passed. |
-| Docker image/Compose runtime | Not run; no Docker daemon was available. |
+| Docker image/Compose runtime | Built and ran on GitHub's Linux runner with PostgreSQL, Redis, migrations, API/RQ, Next.js and isolated TLS. |
 | Compose YAML | Parsed successfully; six declared services were checked statically. |
 | Bash launcher runtime | Not run; Git Bash could not start under the Windows sandbox. |
 | Actual AST and Whisper inference | Passed the limited speech/instrumental checks described above; singing remains unverified. |
 | Live S3 and credentialed YouTube metadata | Not run; no live storage/API credentials were used. |
-| GitHub Actions workflow | Added for backend tests/benchmark and frontend unit/type/build checks; no remote CI run was executed. |
+| GitHub Actions workflows | [Unit/build checks](https://github.com/atahael/choridngo/actions/runs/42438698536) and [first production topology run](https://github.com/atahael/choridngo/actions/runs/42438698545) passed for `cfff705`. These private links require repository access. |
 
 The original **Afterglow** demo uses known score annotations and is clearly separate from inferred upload results. These checks are evidence of the exercised local paths, not a guarantee of complete accessibility, musical accuracy, production load capacity, or untested cloud integrations.
