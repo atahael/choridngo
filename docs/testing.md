@@ -68,9 +68,11 @@ The Windows script needs an installed offline voice. Other systems can supply an
 
 Production hardening added scoped direct transfers, bounded chunked requests, quotas, readiness and restart recovery. The latest local backend run passed **90 tests** in 7.56 seconds (one Starlette/httpx deprecation warning); **10 frontend unit tests**, TypeScript and the production build passed. Regression tests hold an upload stream open to prove replay rejection before body reads and continued capacity reservation. They also exercise cross-site uploads, failed-body cleanup, promised disk space across workspaces, worker heartbeats, recovery races and S3 URL lifetime.
 
-The first Linux production run passed all **8 combined browser/accessibility scenarios** in 40 seconds and the real PostgreSQL/RQ smoke upload. It successfully uploaded and played a 5,644,844-byte original WAV with the frontend gateway capped below Vercel's payload limit. The follow-up workflow uses separate registrable hostnames, asserts the browser sends `Sec-Fetch-Site: cross-site`, runs the combined backend supervisor, and checks readiness over three idle minutes.
+The final Linux production run passed all **8 combined browser/accessibility scenarios** in **29.5 seconds** and the real PostgreSQL/RQ smoke upload. It successfully uploaded and played a 5,644,844-byte original WAV with the frontend gateway capped below Vercel's payload limit. It used separate registrable hostnames, asserted the browser sent `Sec-Fetch-Site: cross-site`, and ran the combined backend supervisor. Readiness stayed healthy after **45, 90, 135 and 180 idle seconds**.
 
 Provider manifests validate against the official Render and Vercel schemas. [Real performed recordings](third-party-fixtures.md) were also evaluated: the small six-recording GuitarSet development subset measured 59.57% root accuracy and 54.83% exact supported-quality accuracy on the covered reference duration with the AST/music-conditioned configuration. These are limited, inspected development measurements. The historical singing fixture returned no reliable transcript. The 91.93% synthetic score must not be presented as real-song accuracy.
+
+Linux Docker CI uses the default image without optional model dependencies/weights and verifies the DSP, API, queue, database and browser paths. AST and Whisper CPU inference were executed separately on the local host as described above. The optional-model Render image, cloud model downloads, final domain and provider health still require a live deployment in the owner's account.
 
 The following checks were actually executed during implementation:
 
@@ -90,11 +92,12 @@ The following checks were actually executed during implementation:
 | PowerShell launcher syntax | Parsed successfully. |
 | Windows launcher runtime | Started both services with `scripts/dev.ps1`; the real upload smoke test passed through its printed `http://localhost:3000` URL. |
 | Smoke-script Python compilation | Passed. |
-| Docker image/Compose runtime | Built and ran on GitHub's Linux runner with PostgreSQL, Redis, migrations, API/RQ, Next.js and isolated TLS. |
+| Docker image/Compose runtime | Built and ran on GitHub's Linux runner with PostgreSQL, Redis, both migrations, supervised API/RQ/retention, Next.js and isolated cross-site TLS. |
 | Compose YAML | Parsed successfully; six declared services were checked statically. |
 | Bash launcher runtime | Not run; Git Bash could not start under the Windows sandbox. |
 | Actual AST and Whisper inference | Passed the limited speech/instrumental checks described above; singing remains unverified. |
 | Live S3 and credentialed YouTube metadata | Not run; no live storage/API credentials were used. |
-| GitHub Actions workflows | [Unit/build checks](https://github.com/atahael/choridngo/actions/runs/42438698536) and [first production topology run](https://github.com/atahael/choridngo/actions/runs/42438698545) passed for `cfff705`. These private links require repository access. |
+| GitHub Actions workflows | [Unit/build checks](https://github.com/atahael/choridngo/actions/runs/42439525855) and [production topology](https://github.com/atahael/choridngo/actions/runs/42439525815) passed for release source `891f3c1`. Linux passed 90 backend tests in 6.35 seconds, 10 frontend unit tests, type/build checks, the synthetic benchmark, all 8 browser scenarios and idle readiness. These private links require repository access. |
+| Live Vercel/Render release | Pending account connections and actual deployment; no production URL or paid resources have been created. |
 
 The original **Afterglow** demo uses known score annotations and is clearly separate from inferred upload results. These checks are evidence of the exercised local paths, not a guarantee of complete accessibility, musical accuracy, production load capacity, or untested cloud integrations.

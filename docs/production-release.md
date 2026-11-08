@@ -1,6 +1,6 @@
 # Vercel frontend and Render backend release
 
-The selected deployment is Vercel for `frontend/`, plus the root `render.yaml` Blueprint for the Python service, PostgreSQL, Redis-compatible Key Value, and private disk. The Blueprint declares paid compute/storage; review its resources and the account's current price before applying it. No paid resources have been created by preparing these files.
+The selected deployment is Vercel for `frontend/`, plus the root `render.yaml` Blueprint for the Python service, PostgreSQL, Redis-compatible Key Value, and private disk. The source is available in the owner's [private repository](https://github.com/atahael/choridngo). The Blueprint declares paid compute/storage; review its resources and the account's current price before applying it. No paid resources have been created by preparing these files.
 
 ## Exact deployment sequence
 
@@ -31,10 +31,12 @@ Defaults allow two active uploads/jobs per workspace, 50 total pending jobs, and
 
 Hourly retention removes expired private recordings and transfer tickets according to `RETENTION_DAYS`. Back up PostgreSQL and the private disk together, test restore to a separate service, and keep account recovery codes and secret-manager credentials with the owner. A disk-backed Render service has deployment downtime and cannot horizontally scale; move source staging into private object storage before introducing separate worker hosts or multiple API replicas.
 
-The Blueprint installs CPU Whisper `base` and AST. Their initial weight downloads need network access and can take several minutes; model caches are persisted under `/app/data/models`. Recognition is experimental and users must review corrections. Production infrastructure validation is separate from musical accuracy validation.
+The Blueprint installs CPU Whisper `base` and AST. Render translates the two `INSTALL_*` environment variables into the declared Docker build arguments ([provider documentation](https://render.com/docs/docker#environment-variable-translation)). Their initial weight downloads need network access and can take several minutes; model caches are persisted under `/app/data/models`. Recognition is experimental and users must review corrections. Production infrastructure validation is separate from musical accuracy validation.
 
 ## Verification status
 
-Local backend tests, built-frontend browser checks, provider-schema validation and the large direct-upload test are recorded in `testing.md`. Cloud publication, final provider health, and billing/resource approval require access to the owner's Vercel/Render accounts. A saved Blueprint or a successful local build is not a live deployment.
+Release source `891f3c1` passed [Linux unit/build checks](https://github.com/atahael/choridngo/actions/runs/42439525855) and the [production topology workflow](https://github.com/atahael/choridngo/actions/runs/42439525815): 90 backend tests, 10 frontend unit tests, 8 browser/accessibility scenarios, real PostgreSQL/RQ processing, cross-site large uploads and private playback, and three minutes of idle readiness. Provider-schema validation and model-evaluation limits are recorded in [testing.md](testing.md).
+
+Cloud publication, final provider health, and billing/resource approval require access to the owner's Vercel/Render accounts. Both hosting plugins remain unconnected. No live deployment URL or paid resources have been created. A saved Blueprint or passing CI is not a live deployment.
 
 Primary references: [Vercel payload limits](https://vercel.com/docs/functions/limitations), [Render Blueprint fields](https://render.com/docs/blueprint-spec), [Render persistent-disk restrictions](https://render.com/docs/disks), and [Render runtime URL](https://render.com/docs/environment-variables).
